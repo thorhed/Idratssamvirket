@@ -353,5 +353,12 @@
   "navn": "Rieck-Andersens Familiefond, Aarhus",
   "frist": "loebende",
   "url": "https://rieck-andersens-familiefond.dk/docs/index.php"
+},
+  {
+  "navn": "Eventpuljen, CONCITO",
+  "groen": true,
+  "frist": "loebende",
+  "maxBeloeb": 15000,
+  "url": "https://concito.dk/unges-stemme-lokal-klimahandling/styrk-unges-stemme-klimakampen-soeg-eventpuljen"
 }
 ]
