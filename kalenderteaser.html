@@ -17,25 +17,21 @@ const HTML = `<style>
     --graa-moerk:#4e6070; --sort:#000; --hvid:#fff; }
   * { box-sizing: border-box; }
     font-family: system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.45; }
-  .teaser { width:100%; background:var(--hvid); border:1px solid var(--primaer); border-radius:8px; overflow:hidden; }
+  .teaser { width:100%; background:var(--hvid); border:2px solid var(--primaer); border-radius:8px; overflow:hidden; }
   .top { background:var(--primaer); padding:12px 16px; }
   .top img { display:block; height:30px; width:auto; }
   .body { padding:14px 16px 18px; }
-  .titel, h2 { font-family:"Quicksand",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; font-weight:700; color:var(--primaer); }
+  .titel { font-family:"Quicksand",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; font-weight:700; color:var(--primaer); }
   .titel { font-size:1.3rem; margin:0 0 12px; }
-  h2 { font-size:1rem; margin:20px 0 10px; padding-bottom:6px; border-bottom:2px solid var(--primaer); }
   ul { list-style:none; margin:0; padding:0; }
   li { position:relative; display:grid; grid-template-columns:76px 1fr; gap:14px; align-items:center;
     background:var(--lys); border:1px solid #e3dfc8; border-left:5px solid var(--primaer); border-radius:8px; padding:12px 14px; }
-  li.loebende { border-left-color:var(--groen); }
   li.tilskud { border-left-color:var(--blaa); }
   li.tilskud .dato { color:var(--blaa); }
   .dato { text-align:center; line-height:1.1; color:var(--primaer); }
   .dato .dag { display:block; font-size:1.7rem; font-weight:700; }
   .dato .md { display:block; font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; color:var(--graa-moerk); }
   .dato .ar { display:block; font-size:.75rem; color:var(--graa-moerk); }
-  .dato.loeb { color:var(--groen); font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
-  .dato.loeb svg { display:block; margin:0 auto 2px; }
   .navn { font-weight:600; margin:0 0 6px; }
   .beloeb { margin:0 0 6px; font-size:.95rem; font-weight:600; color:var(--graa-moerk); }
   .obs { margin:0 0 6px; font-size:.9rem; font-weight:600; color:var(--primaer); }
@@ -43,7 +39,7 @@ const HTML = `<style>
   .badge { padding:2px 9px; border-radius:999px; font-size:.8rem; font-weight:600; }
   .soon { background:#fbe3e5; color:#8f0e1a; }
   .near { background:#e4e9ee; color:#34444f; }
-  .ok, .loeb-b { background:#def0ea; color:#1b5c49; }
+  .ok { background:#def0ea; color:#1b5c49; }
   a { color:var(--primaer); font-weight:600; }
   a:hover { color:var(--roed); }
   a:focus-visible { outline:3px solid var(--blaa); outline-offset:2px; border-radius:3px; }
@@ -61,10 +57,6 @@ const HTML = `<style>
     <div class="titel" role="heading" aria-level="2">Idrætssamvirkets fondskalender</div>
     <p class="tom" id="status">Henter frister …</p>
     <div id="kommende-wrap" hidden></div>
-    <div id="loebende-wrap" hidden>
-      <h2>Løbende deadlines 🏃🏻‍♂️📅</h2>
-      <div id="loebende-sek"></div>
-    </div>
   </div>
 </div>`;
 
@@ -114,20 +106,16 @@ function udfold(p) {
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 
 function kort(p, medLink) {
-  const loeb = erLoebende(p), moelle = erMoelle(p);
-  const li = el("li", loeb ? "loebende" : "");
+  const moelle = erMoelle(p);
+  const li = el("li");
   if (p.tilskud === true) li.classList.add("tilskud");
 
   let venstre;
-  if (moelle || !loeb) {
+  {
     const d = parseDato(moelle ? p.aabner : p.frist);
     const ord = moelle ? (dageTil(d) < 0 ? "Åbnede" : "Åbner") : "Deadline";
     venstre = el("div", "dato");
     venstre.append(el("span","md",ord), el("span","dag",String(d.getDate())), el("span","md",MAANEDER[d.getMonth()]), el("span","ar",String(d.getFullYear())));
-  } else {
-    venstre = el("div", "dato loeb");
-    venstre.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>';
-    venstre.append("Løbende");
   }
 
   const body = el("div");
@@ -135,7 +123,6 @@ function kort(p, medLink) {
   if (p["obs info"]) body.append(el("p","obs",p["obs info"]));
   const meta = el("div","meta");
   if (moelle) meta.append(el("span","badge soon","Uddeles efter Først-til-mølle 🔥"));
-  else if (loeb) meta.append(el("span","badge loeb-b","Kan søges løbende"));
   else { const st = status(dageTil(parseDato(p.frist))); meta.append(el("span","badge "+st.cls, st.tekst)); }
   if (medLink) {
     const a = el("a","laes","Læs mere");
@@ -179,11 +166,9 @@ async function start(root) {
     return;
   }
   const kommende = datoSort(data.filter(p => !erLoebende(p)));
-  const loebende = data.filter(erLoebende);
   st.hidden = true;
   if (kommende.length) { const w = root.getElementById("kommende-wrap"); sektion(w, kommende); w.hidden = false; }
-  if (loebende.length) { sektion(root.getElementById("loebende-sek"), loebende); root.getElementById("loebende-wrap").hidden = false; }
-  if (!kommende.length && !loebende.length) { st.hidden = false; st.textContent = "Der er ingen aktuelle frister lige nu."; }
+  if (!kommende.length) { st.hidden = false; st.textContent = "Der er ingen aktuelle frister lige nu."; }
   sendHoejde();
 }
 
