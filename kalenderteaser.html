@@ -160,7 +160,7 @@ function sektion(wrap, liste) {
 
 function sendHoejde() {
   if (window.parent === window) return;
-  window.parent.postMessage({ type:"frister-hoejde", hoejde: document.documentElement.scrollHeight }, "*");
+  window.parent.postMessage({ type:"frister-hoejde", hoejde: Math.ceil(document.body.getBoundingClientRect().height) }, "*");
 }
 if ("ResizeObserver" in window) new ResizeObserver(sendHoejde).observe(document.body);
 window.addEventListener("load", sendHoejde);
