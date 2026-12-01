@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Idrætssamvirkets fondskalender – teaser</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="ifs-fondsteaser"></div>
+<script>
+(function () {
+const HTML = `<style>
+  :host { all: initial; display:block; color:#000; font-family: system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.45; --primaer:#7e1624; --roed:#cf1321; --groen:#2d8c72; --blaa:#527dba; --lys:#f5f3e6;
+    --graa-moerk:#4e6070; --sort:#000; --hvid:#fff; }
+  * { box-sizing: border-box; }
+    font-family: system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.45; }
+  .teaser { width:100%; background:var(--hvid); border:1px solid var(--primaer); border-radius:8px; overflow:hidden; }
+  .top { background:var(--primaer); padding:12px 16px; }
+  .top img { display:block; height:30px; width:auto; }
+  .body { padding:14px 16px 18px; }
+  .titel, h2 { font-family:"Quicksand",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; font-weight:700; color:var(--primaer); }
+  .titel { font-size:1.3rem; margin:0 0 12px; }
+  h2 { font-size:1rem; margin:20px 0 10px; padding-bottom:6px; border-bottom:2px solid var(--primaer); }
+  ul { list-style:none; margin:0; padding:0; }
+  li { position:relative; display:grid; grid-template-columns:76px 1fr; gap:14px; align-items:center;
+    background:var(--lys); border:1px solid #e3dfc8; border-left:5px solid var(--primaer); border-radius:8px; padding:12px 14px; }
+  li.loebende { border-left-color:var(--groen); }
+  li.tilskud { border-left-color:var(--blaa); }
+  li.tilskud .dato { color:var(--blaa); }
+  .dato { text-align:center; line-height:1.1; color:var(--primaer); }
+  .dato .dag { display:block; font-size:1.7rem; font-weight:700; }
+  .dato .md { display:block; font-size:.8rem; text-transform:uppercase; letter-spacing:.04em; color:var(--graa-moerk); }
+  .dato .ar { display:block; font-size:.75rem; color:var(--graa-moerk); }
+  .dato.loeb { color:var(--groen); font-size:.8rem; font-weight:700; text-transform:uppercase; letter-spacing:.04em; }
+  .dato.loeb svg { display:block; margin:0 auto 2px; }
+  .navn { font-weight:600; margin:0 0 6px; }
+  .beloeb { margin:0 0 6px; font-size:.95rem; font-weight:600; color:var(--graa-moerk); }
+  .obs { margin:0 0 6px; font-size:.9rem; font-weight:600; color:var(--primaer); }
+  .meta { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; font-size:.9rem; }
+  .badge { padding:2px 9px; border-radius:999px; font-size:.8rem; font-weight:600; }
+  .soon { background:#fbe3e5; color:#8f0e1a; }
+  .near { background:#e4e9ee; color:#34444f; }
+  .ok, .loeb-b { background:#def0ea; color:#1b5c49; }
+  a { color:var(--primaer); font-weight:600; }
+  a:hover { color:var(--roed); }
+  a:focus-visible { outline:3px solid var(--blaa); outline-offset:2px; border-radius:3px; }
+  a.laes { display:inline-flex; align-items:center; gap:5px; }
+  .naeste { position:relative; max-height:60px; overflow:hidden; margin-top:10px; }
+  .naeste::after { content:""; position:absolute; inset:0; background:linear-gradient(to bottom,rgba(255,255,255,0),#fff 92%); pointer-events:none; }
+  .seflere { display:block; width:max-content; margin:12px auto 0; padding:8px 22px; border:2px solid var(--primaer); border-radius:999px;
+    background:var(--hvid); color:var(--primaer); font-weight:700; text-decoration:none; }
+  .seflere:hover { background:var(--primaer); color:var(--hvid); }
+  .tom, .fejl { color:var(--graa-moerk); margin:0; }
+  @media (max-width:420px) { li { grid-template-columns:60px 1fr; gap:10px; } .top img { height:26px; } }
+</style><div class="teaser">
+  <div class="top"><a href="https://www.idraetssamvirket.dk/det-kan-du/tilskud/idraetssamvirkets-fondskalender/" target="_top" aria-label="Idrætssamvirkets fondskalender"><img alt="Idrætssamvirket Aarhus" src="data:image/png;base64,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"></a></div>
+  <div class="body">
+    <div class="titel" role="heading" aria-level="2">Idrætssamvirkets fondskalender</div>
+    <p class="tom" id="status">Henter frister …</p>
+    <div id="kommende-wrap" hidden></div>
+    <div id="loebende-wrap" hidden>
+      <h2>Løbende deadlines 🏃🏻‍♂️📅</h2>
+      <div id="loebende-sek"></div>
+    </div>
+  </div>
+</div>`;
+
+const SIDE = "https://www.idraetssamvirket.dk/det-kan-du/tilskud/idraetssamvirkets-fondskalender/";
+const DATA_URL = "https://raw.githubusercontent.com/thorhed/Idratssamvirket/refs/heads/main/puljer.json";
+const MAANEDER = ["jan","feb","mar","apr","maj","jun","jul","aug","sep","okt","nov","dec"];
+const MAANEDER_LANG = ["januar","februar","marts","april","maj","juni","juli","august","september","oktober","november","december"];
+
+const erLoebende = p => !p.frist || p.frist === "loebende";
+const erMoelle = p => p.frist === "foerst-til-moelle";
+const nokkel = p => erMoelle(p) ? p.aabner : p.frist;
+const parseDato = s => { const [y,m,d] = s.split("-").map(Number); return new Date(y, m-1, d); };
+const dageTil = d => { const n = new Date(); return Math.round((d - new Date(n.getFullYear(), n.getMonth(), n.getDate())) / 86400000); };
+const datoSort = l => l.slice().sort((a,b) => parseDato(nokkel(a)) - parseDato(nokkel(b)));
+const vinduesSlut = () => { const n = new Date(); return new Date(n.getFullYear()+1, n.getMonth(), n.getDate()); };
+const iVinduet = s => { const d = parseDato(s); return dageTil(d) >= 0 && d <= vinduesSlut(); };
+
+function status(dage) {
+  if (dage === 0) return { cls:"soon", tekst:"I dag" };
+  if (dage === 1) return { cls:"soon", tekst:"I morgen" };
+  if (dage <= 7) return { cls:"soon", tekst:"Om "+dage+" dage" };
+  if (dage <= 21) return { cls:"near", tekst:"Om "+dage+" dage" };
+  return { cls:"ok", tekst:"Om "+dage+" dage" };
+}
+function beloebTekst(p) {
+  if (p.beloebTekst) return p.beloebTekst;
+  const kr = n => n.toLocaleString("da-DK");
+  const min = p.minBeloeb > 0 ? p.minBeloeb : 0, max = p.maxBeloeb > 0 ? p.maxBeloeb : 0;
+  if (min && max) return "Søg om "+kr(min)+"-"+kr(max)+" kr.";
+  if (max) return "Søg op til "+kr(max)+" kr.";
+  if (min) return "Søg fra "+kr(min)+" kr. · Maxbeløb ikke oplyst";
+  return "Maxbeløb ikke oplyst";
+}
+/* Samme udfoldning som fondskalenderen: ét kort pr. frist de kommende 12 måneder */
+function udfold(p) {
+  if (Array.isArray(p.aarligeFrister) && p.aarligeFrister.length) {
+    const aar = new Date().getFullYear(), datoer = [];
+    for (const y of [aar, aar+1, aar+2]) p.aarligeFrister.forEach(md => datoer.push(y+"-"+md));
+    return datoer.sort().filter(iVinduet).map(s => Object.assign({}, p, { frist: s }));
+  }
+  if (Array.isArray(p.fristListe) && p.fristListe.length)
+    return p.fristListe.slice().sort().filter(iVinduet).map(s => Object.assign({}, p, { frist: s }));
+  if (erMoelle(p)) return parseDato(p.aabner) <= vinduesSlut() ? [p] : [];
+  if (erLoebende(p)) return [p];
+  return iVinduet(p.frist) ? [p] : [];
+}
+function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
+
+function kort(p, medLink) {
+  const loeb = erLoebende(p), moelle = erMoelle(p);
+  const li = el("li", loeb ? "loebende" : "");
+  if (p.tilskud === true) li.classList.add("tilskud");
+
+  let venstre;
+  if (moelle || !loeb) {
+    const d = parseDato(moelle ? p.aabner : p.frist);
+    const ord = moelle ? (dageTil(d) < 0 ? "Åbnede" : "Åbner") : "Deadline";
+    venstre = el("div", "dato");
+    venstre.append(el("span","md",ord), el("span","dag",String(d.getDate())), el("span","md",MAANEDER[d.getMonth()]), el("span","ar",String(d.getFullYear())));
+  } else {
+    venstre = el("div", "dato loeb");
+    venstre.innerHTML = '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/></svg>';
+    venstre.append("Løbende");
+  }
+
+  const body = el("div");
+  body.append(el("p","navn",p.navn), el("p","beloeb",beloebTekst(p)));
+  if (p["obs info"]) body.append(el("p","obs",p["obs info"]));
+  const meta = el("div","meta");
+  if (moelle) meta.append(el("span","badge soon","Uddeles efter Først-til-mølle 🔥"));
+  else if (loeb) meta.append(el("span","badge loeb-b","Kan søges løbende"));
+  else { const st = status(dageTil(parseDato(p.frist))); meta.append(el("span","badge "+st.cls, st.tekst)); }
+  if (medLink) {
+    const a = el("a","laes","Læs mere");
+    a.href = SIDE; a.target = "_top";
+    a.setAttribute("aria-label","Læs mere om "+p.navn+" i fondskalenderen");
+    meta.append(a);
+  }
+  body.append(meta);
+  li.append(venstre, body);
+  return li;
+}
+
+/* 1 kort + næste kort tonet ud + "Se flere" */
+function sektion(wrap, liste) {
+  const ul = el("ul"); ul.append(kort(liste[0], true)); wrap.append(ul);
+  if (liste.length > 1) {
+    const n = el("div","naeste"); n.setAttribute("aria-hidden","true");
+    const ul2 = el("ul"); ul2.append(kort(liste[1], false)); n.append(ul2); wrap.append(n);
+    const a = el("a","seflere","Se flere 💰"); a.href = SIDE; a.target = "_top"; wrap.append(a);
+  }
+}
+
+function sendHoejde() {
+  if (window.parent === window) return;
+  window.parent.postMessage({ type:"frister-hoejde", hoejde: document.documentElement.scrollHeight }, "*");
+}
+if ("ResizeObserver" in window) new ResizeObserver(sendHoejde).observe(document.body);
+window.addEventListener("load", sendHoejde);
+
+async function start(root) {
+  const st = root.getElementById("status");
+  let data;
+  try {
+    const r = await fetch(DATA_URL, { cache:"no-cache" });
+    if (!r.ok) throw new Error(r.status);
+    data = (await r.json()).flatMap(udfold);
+  } catch (e) {
+    st.className = "fejl";
+    st.textContent = "Kunne ikke hente fristerne lige nu. ";
+    const a = el("a", null, "Se fondskalenderen"); a.href = SIDE; a.target = "_top"; st.append(a);
+    return;
+  }
+  const kommende = datoSort(data.filter(p => !erLoebende(p)));
+  const loebende = data.filter(erLoebende);
+  st.hidden = true;
+  if (kommende.length) { const w = root.getElementById("kommende-wrap"); sektion(w, kommende); w.hidden = false; }
+  if (loebende.length) { sektion(root.getElementById("loebende-sek"), loebende); root.getElementById("loebende-wrap").hidden = false; }
+  if (!kommende.length && !loebende.length) { st.hidden = false; st.textContent = "Der er ingen aktuelle frister lige nu."; }
+  sendHoejde();
+}
+
+
+function init(host) {
+  host.dataset.klar = "1";
+  const root = host.attachShadow({ mode: "open" });
+  root.innerHTML = HTML;
+  start(root);
+}
+if (window.parent !== window) document.body.style.margin = "0";
+document.querySelectorAll(".ifs-fondsteaser:not([data-klar])").forEach(init);
+})();
+</script>
+</body>
+</html>
