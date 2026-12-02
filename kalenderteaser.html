@@ -16,7 +16,6 @@ const HTML = `<style>
   :host { all: initial; display:block; color:#000; font-family: system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.45; --primaer:#7e1624; --roed:#cf1321; --groen:#2d8c72; --blaa:#527dba; --lys:#f5f3e6;
     --graa-moerk:#4e6070; --sort:#000; --hvid:#fff; }
   * { box-sizing: border-box; }
-    font-family: system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif; line-height:1.45; }
   .teaser { width:100%; background:var(--hvid); border:2px solid var(--primaer); border-radius:8px; overflow:hidden; }
   .top { background:var(--primaer); padding:12px 16px; }
   .top img { display:block; height:30px; width:auto; }
@@ -179,7 +178,7 @@ function init(host) {
   root.innerHTML = HTML;
   start(root);
 }
-if (window.parent !== window) document.body.style.margin = "0";
+if (window.parent !== window) { document.body.style.margin = "0"; document.body.style.padding = "2px"; }
 document.querySelectorAll(".ifs-fondsteaser:not([data-klar])").forEach(init);
 })();
 </script>
