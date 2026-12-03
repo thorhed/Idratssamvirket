@@ -142,7 +142,7 @@ function sektion(wrap, liste) {
   if (liste.length > 1) {
     const n = el("div","naeste"); n.setAttribute("aria-hidden","true");
     const ul2 = el("ul"); ul2.append(kort(liste[1], false)); n.append(ul2); wrap.append(n);
-    const a = el("a","seflere","Se flere 💰"); a.href = SIDE; a.target = "_top"; wrap.append(a);
+    const a = el("a","seflere","Se alle deadlines i den fulde kalender her 💰"); a.href = SIDE; a.target = "_top"; wrap.append(a);
   }
 }
 
